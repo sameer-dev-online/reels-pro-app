@@ -13,6 +13,7 @@ import { AxiosError } from "axios";
 import { ApiResponse } from "../../types/apiResponse";
 import { api } from "@/lib/axious";
 import { fileUpload } from "../../types/fileUpload";
+import { useRouter } from "next/navigation";
 
 
 export const VideoUpload = ({onProgress,onSuccess,fileType}: fileUpload) => {
@@ -20,6 +21,7 @@ export const VideoUpload = ({onProgress,onSuccess,fileType}: fileUpload) => {
   const [progress, setProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const abortController = new AbortController();
+  const router = useRouter()
   interface ImageKitUploadParams {
        signature: string,
         expire: number,
@@ -54,8 +56,10 @@ export const VideoUpload = ({onProgress,onSuccess,fileType}: fileUpload) => {
       return imageKitUploadParams;
     } catch (error: unknown) {
       const axiousError = error as AxiosError<ApiResponse>
-      console.log(axiousError.response?.data.message || "Missing imagekit uploading params.")
-     throw new Error("Missing imagekit uploading params.")  
+      // console.log(axiousError.response?.data.message || "Missing imagekit uploading params.")
+      toast.error(axiousError.response?.data.message || "Missing imagekit uploading params.")
+      router.push("/login")
+        return false
       }
   }
 
@@ -71,6 +75,9 @@ export const VideoUpload = ({onProgress,onSuccess,fileType}: fileUpload) => {
     try {
       setIsUploading(true)
       const {signature,expire,token,publicKey} = await authenticator() as ImageKitUploadParams;
+      if(!signature || !expire || !token || !publicKey ) {
+        return false
+      }
       const uploadResponse = await upload({
                 expire,
                 token,
@@ -89,7 +96,7 @@ export const VideoUpload = ({onProgress,onSuccess,fileType}: fileUpload) => {
                 // Abort signal to allow cancellation of the upload if needed.
                 abortSignal: abortController.signal,
             });
-            console.log("Upload response:", uploadResponse);
+            // console.log("Upload response:", uploadResponse);
             onSuccess(uploadResponse);
     } catch (error: unknown) {
      
@@ -102,7 +109,7 @@ export const VideoUpload = ({onProgress,onSuccess,fileType}: fileUpload) => {
 
 
  return (
-  <div className="flex justify-center items-center min-h-[70vh] bg-[#0f1117] text-gray-100">
+  <div className="flex justify-center items-center  bg-[#0f1117] text-gray-100">
     <Card className="w-full max-w-md shadow-2xl border border-gray-800 bg-[#1a1d29]">
       <CardHeader>
         <CardTitle className="text-center text-xl font-semibold text-gray-100">

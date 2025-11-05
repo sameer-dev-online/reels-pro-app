@@ -9,7 +9,7 @@ export async function GET() {
         return Response.json(
         {success: false,
          status: 400,
-         message: "unAutorized request."
+         message: "unAutorized request please login for upload video."
         }, {
         status: 400
         }

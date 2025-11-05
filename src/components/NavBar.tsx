@@ -3,19 +3,20 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Film, User } from "lucide-react";
+import { Menu, X, Film } from "lucide-react";
 import { motion } from "framer-motion";
+import { signOut, useSession } from "next-auth/react";
+import { LogOut } from "lucide-react";
 
 const navLinks = [
   { name: "Home", href: "/" },
-  { name: "Explore", href: "/explore" },
   { name: "Upload", href: "/upload" },
-  { name: "My Reels", href: "/my-reels" },
 ];
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { data: session } = useSession();
 
   return (
     <nav className="bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 shadow-lg border-b border-gray-800">
@@ -23,7 +24,9 @@ export default function Navbar() {
         {/* Left: Logo */}
         <Link href="/" className="flex items-center gap-2">
           <Film className="text-purple-400 w-6 h-6" />
-          <span className="text-lg font-bold text-white">Reels<span className="text-purple-500">Pro</span></span>
+          <span className="text-lg font-bold text-white">
+            Reels<span className="text-purple-500">Pro</span>
+          </span>
         </Link>
 
         {/* Desktop Links */}
@@ -34,9 +37,10 @@ export default function Navbar() {
               <Link
                 key={link.name}
                 href={link.href}
-                className={`relative text-sm font-medium transition-all ${
-                  active ? "text-purple-400" : "text-gray-300 hover:text-white"
-                }`}
+                className={`relative text-sm font-medium transition-all ${active
+                    ? "text-purple-400"
+                    : "text-gray-300 hover:text-white"
+                  }`}
               >
                 {link.name}
                 {active && (
@@ -50,13 +54,27 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* Right: Profile Icon */}
-        <div className="hidden md:block">
-          <Link href="/profile">
-            <div className="bg-gray-800 hover:bg-gray-700 p-2 rounded-full transition">
-              <User className="w-5 h-5 text-gray-200" />
-            </div>
-          </Link>
+        {/* Right: Profile or Login */}
+        <div className="hidden md:flex items-center gap-4">
+          {!session ? (
+            <Link
+              href="/login"
+              className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium rounded-full transition"
+            >
+              Login
+            </Link>
+          ) : (
+            <motion.button
+              onClick={() => signOut()}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-purple-700 text-white 
+             font-semibold rounded-lg shadow-md hover:shadow-purple-500/25 transition-all border border-purple-700"
+            >
+              <LogOut className="w-4 h-4" />
+              Logout
+            </motion.button>
+          )}
         </div>
 
         {/* Mobile Menu Button */}
@@ -80,23 +98,35 @@ export default function Navbar() {
               key={link.name}
               href={link.href}
               onClick={() => setMenuOpen(false)}
-              className={`block text-sm font-medium ${
-                pathname === link.href
+              className={`block text-sm font-medium ${pathname === link.href
                   ? "text-purple-400"
                   : "text-gray-300 hover:text-white"
-              }`}
+                }`}
             >
               {link.name}
             </Link>
           ))}
 
-          <Link
-            href="/profile"
-            onClick={() => setMenuOpen(false)}
-            className="block text-sm font-medium text-gray-300 hover:text-white"
-          >
-            Profile
-          </Link>
+          {!session ? (
+            <Link
+              href="/login"
+              onClick={() => setMenuOpen(false)}
+              className="block text-sm font-medium text-purple-400"
+            >
+              Login
+            </Link>
+          ) : (
+            <motion.button
+              onClick={() => signOut()}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-purple-700 text-white 
+             font-semibold rounded-lg shadow-md hover:shadow-purple-500/25 transition-all border border-purple-700"
+            >
+              <LogOut className="w-4 h-4" />
+              Logout
+            </motion.button>
+          )}
         </motion.div>
       )}
     </nav>

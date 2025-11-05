@@ -14,7 +14,9 @@ export async function POST(req: NextRequest) {
         success: false,
         status: 401,
         message: "Unauthorized request.",
-      });
+      },
+      {status: 401}
+    );
     }
     const body: videoInterface = await req.json();
     if (
@@ -27,7 +29,9 @@ export async function POST(req: NextRequest) {
         success: false,
         status: 404,
         message: "Missing required fields.",
-      });
+      },
+      {status: 404}
+    );
     }
     await dbConnection();
     const videoData = {
@@ -46,20 +50,25 @@ export async function POST(req: NextRequest) {
         success: false,
         status: 500,
         message: "video upload failed due to server error.",
-      });
+      },
+      {status: 500}
+    );
     }
     return NextResponse.json({
       success: true,
       status: 200,
       message: "video successfully uploaded.",
-    });
+    },
+    {status: 200}
+  );
   } catch (error: unknown) {
-    console.log("ERROR:", error);
     return NextResponse.json({
       success: false,
       status: 500,
       message: "Server error.",
-    });
+    }, 
+    {status: 500}
+  );
   }
 }
 
@@ -81,7 +90,6 @@ export async function GET () {
             data: videos
          })
     } catch (error: unknown) {
-        console.log(error)
         return  NextResponse.json({
             success: false,
             status: 500,

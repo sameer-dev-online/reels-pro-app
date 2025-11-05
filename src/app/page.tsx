@@ -1,7 +1,8 @@
-import { VideoUpload } from "@/components/VideoUpload";
+"use client"
+import VideoFeed from "@/components/VideoFeed";
 
 export default function Home() {
   return (
-    <VideoUpload></VideoUpload>
+    <VideoFeed/>
   );
 }

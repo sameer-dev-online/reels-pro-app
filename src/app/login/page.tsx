@@ -37,7 +37,6 @@ function LoginPage() {
     });
      if (result?.error) {
       setIsloading(false)
-      console.log(result)
       toast.error(result.error || "login failed");
 
     } else {

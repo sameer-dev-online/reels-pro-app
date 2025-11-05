@@ -5,7 +5,7 @@ export const videoDimension = {
     width: 1920
 } as const
 export interface videoInterface {
-   _id?: Schema.Types.ObjectId,
+   _id?: string,
    title: string,
    description: string,
    videoUrl: string,
@@ -21,7 +21,8 @@ export interface videoInterface {
 
 const videoSchema = new Schema<videoInterface>({
     title: {
-        types: String,
+        type: String,
+        required: true
     },
     description: {
         type: String,
@@ -49,7 +50,7 @@ const videoSchema = new Schema<videoInterface>({
             default: videoDimension.width as number
         },
         quality: {
-            types: Number,
+            type: Number,
             min: 1,
             max: 100
         }
